@@ -14,12 +14,12 @@
 #include "usart.h"
 
 /* Global variables ---------------------------------------------------------*/
-uint32_t _USARTREG_ = 0;
+volatile uint32_t _USARTREG_ = 0;
 
 /* Private variables ---------------------------------------------------------*/
 static uint8_t usartBuf[RXBUF_LEN];
-static uint8_t usartBufPrtIn = 0;
-static uint8_t usartBufPrtOut = 0;
+static volatile uint8_t usartBufPrtIn = 0;
+static volatile uint8_t usartBufPrtOut = 0;
 
 
 /* Private function prototypes -----------------------------------------------*/

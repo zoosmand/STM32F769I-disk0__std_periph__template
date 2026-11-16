@@ -48,6 +48,7 @@ extern "C" {
 #include "i2c.h"
 #include "bmx280.h"
 #include "ft6206.h"
+#include "freertos_app.h"
 
 /* Global typedef ------------------------------------------------------------*/
 struct __FILE {
@@ -98,6 +99,7 @@ extern RCC_ClocksTypeDef RccClocks;
 extern void Delay_Handler(uint32_t delay);
 extern void Delay(uint32_t delay);
 extern void Cron_Handler(void);
+extern void Flags_Handler(void);
 extern void Set_BitBandVal(uint32_t addr, uint32_t key);
 extern uint32_t Get_BitBandVal(uint32_t addr);
 

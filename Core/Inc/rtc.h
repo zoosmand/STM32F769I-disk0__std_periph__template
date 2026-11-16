@@ -24,7 +24,7 @@
 
 
 /* Global variables ----------------------------------------------------------*/
-extern uint32_t _RTCREG_;
+extern volatile uint32_t _RTCREG_;
 
 
 /* Private defines -----------------------------------------------------------*/

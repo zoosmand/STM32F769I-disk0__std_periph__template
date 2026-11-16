@@ -14,7 +14,7 @@
 #include "exti.h"
 
 /* Global variables ---------------------------------------------------------*/
-uint32_t _EXTIREG_ = 0;
+volatile uint32_t _EXTIREG_ = 0;
 
 
 

@@ -75,10 +75,6 @@ void UsageFault_Handler(void) {
 /**
   * @brief This function handles System service call via SWI instruction.
   */
-void SVC_Handler(void) {
-  //
-}
-
 /**
   * @brief This function handles Debug monitor.
   */
@@ -89,16 +85,7 @@ void DebugMon_Handler(void) {
 /**
   * @brief This function handles Pendable request for system service.
   */
-void PendSV_Handler(void) {
-  //
-}
-
-/**
-  * @brief This function handles System tick timer.
-  */
-void SysTick_Handler(void) {
-  //
-}
+/* SVC, PendSV and SysTick are supplied by the FreeRTOS Cortex-M7 port. */
 
 /******************************************************************************/
 /* STM32F4xx Peripheral Interrupt Handlers                                    */
@@ -128,10 +115,11 @@ void EXTI0_IRQHandler(void) {
   * @brief This function handles USART1 global interrupt.
   */
 void USART1_IRQHandler(void) {
-  /* Clear RXNE bit */
-  PREG_SET(USART1->RQR, USART_RQR_RXFRQ_Pos);
-  __NOP();
-  FLAG_SET(_USARTREG_, _USART1_RXAF_);
+  /* Consume RDR in interrupt context before another byte can overwrite it.
+     USART1_RX_Handler() only updates the single-producer ring buffer. */
+  if (PREG_CHECK(USART1->ISR, USART_ISR_RXNE_Pos)) {
+    USART1_RX_Handler();
+  }
 }
 
 /**

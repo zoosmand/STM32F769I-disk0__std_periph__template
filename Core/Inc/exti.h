@@ -22,7 +22,7 @@
 
 
 /* Global variables ----------------------------------------------------------*/
-extern uint32_t _EXTIREG_;
+extern volatile uint32_t _EXTIREG_;
 
 
 /* Private defines -----------------------------------------------------------*/

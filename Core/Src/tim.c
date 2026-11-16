@@ -14,7 +14,7 @@
 #include "tim.h"
 
 /* Global variables ---------------------------------------------------------*/
-uint32_t _TIMREG_ = 0;
+volatile uint32_t _TIMREG_ = 0;
 
 
 

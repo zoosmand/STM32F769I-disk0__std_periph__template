@@ -57,7 +57,16 @@ Core/Src/dot_20x28.c \
 Core/Src/otm8009a.c \
 Core/Src/i2c.c \
 Core/Src/bmx280.c \
-Core/Src/ft6206.c
+Core/Src/ft6206.c \
+Core/Src/freertos_app.c \
+Middlewares/Third_Party/FreeRTOS-Kernel/tasks.c \
+Middlewares/Third_Party/FreeRTOS-Kernel/list.c \
+Middlewares/Third_Party/FreeRTOS-Kernel/queue.c \
+Middlewares/Third_Party/FreeRTOS-Kernel/timers.c \
+Middlewares/Third_Party/FreeRTOS-Kernel/event_groups.c \
+Middlewares/Third_Party/FreeRTOS-Kernel/stream_buffer.c \
+Middlewares/Third_Party/FreeRTOS-Kernel/portable/GCC/ARM_CM7/r0p1/port.c \
+Middlewares/Third_Party/FreeRTOS-Kernel/portable/MemMang/heap_4.c
 
 # ASM sources
 ASM_SOURCES =  \
@@ -129,7 +138,9 @@ C_INCLUDES =  \
 -IDrivers/STM32F7xx_StdPeriph_Driver/Inc \
 -IDrivers/CMSIS/Device/ST/STM32F7xx/Include \
 -IDrivers/CMSIS/Include \
--IDrivers/CMSIS/Include
+-IDrivers/CMSIS/Include \
+-IMiddlewares/Third_Party/FreeRTOS-Kernel/include \
+-IMiddlewares/Third_Party/FreeRTOS-Kernel/portable/GCC/ARM_CM7/r0p1
 
 
 # compile gcc flags

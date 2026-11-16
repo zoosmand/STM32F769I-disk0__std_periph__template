@@ -21,7 +21,7 @@
 
 
 /* Global variables ----------------------------------------------------------*/
-extern uint32_t _USARTREG_;
+extern volatile uint32_t _USARTREG_;
 
 
 /* Private defines -----------------------------------------------------------*/

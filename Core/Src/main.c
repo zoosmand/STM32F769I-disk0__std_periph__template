@@ -22,18 +22,8 @@ uint32_t SystemCoreClock      = 16000000;
 RCC_ClocksTypeDef RccClocks;
 
 /* Private variables ---------------------------------------------------------*/
-static uint32_t millis_tmp    = 100;
-static uint32_t seconds_tmp   = 1000;
-static uint32_t minutes_tmp   = 60;
-
-// static uint32_t delay_ts = 0;
-
 /* Private function prototypes -----------------------------------------------*/
-static void CronSysQuantum_Handler(void);
-static void CronMillis_Handler(void);
-static void CronSeconds_Handler(void);
-static void CronMinutes_Handler(void);
-static void Flags_Handler(void);
+void Flags_Handler(void);
 
 
 
@@ -50,89 +40,11 @@ static void Flags_Handler(void);
   * @retval int
   */
 int main(void) {
-
-  // Delay(500);
-
-  while (1) {
-    Delay_Handler(0);
-    Cron_Handler();
-    Flags_Handler();
-  }
+  FreeRTOS_AppStart();
+  return 0;
 }
 
 
-
-
-
-
-
-
-/********************************************************************************/
-/*                                     CRON                                     */
-/********************************************************************************/
-void Cron_Handler(void) {
-  $CronStart:
-  if (SysTick->CTRL & (1 << SysTick_CTRL_COUNTFLAG_Pos)) { 
-    sysQuantum++;
-    CronSysQuantum_Handler();
-  }
-
-  if (sysQuantum >= millis_tmp) {
-    millis++;
-    millis_tmp = sysQuantum + 100;
-    CronMillis_Handler();
-  }
-  
-  if (millis >= seconds_tmp) {
-    seconds++;
-    seconds_tmp += 1000;
-    CronSeconds_Handler();
-  }
-  
-  if (seconds >= minutes_tmp) {
-    minutes++;
-    minutes_tmp += 60;
-    CronMinutes_Handler();
-  }
-
-  while (sysQuantum < delay_tmp) {
-    goto $CronStart;
-  }
-  // !!!!!!!!! The bug!!!!!!!!
-  delay_tmp = 0;
-  FLAG_CLR(_GLOBALREG_, _DELAYF_);
-}
-
-
-
-
-
-
-/********************************************************************************/
-/*                             CRON EVENTS HANDLERS                             */
-/********************************************************************************/
-// ---- System Quantum ---- //
-static void CronSysQuantum_Handler(void) {
-  //
-}
-
-// ---- Milliseconds ---- //
-static void CronMillis_Handler(void) {
-  //
-}
-
-// ---- Seconds ---- //
-static void CronSeconds_Handler(void) {
-  /* Refresh independent watchdog */
-  IWDG->KR = IWDG_KEY_RELOAD;
-  /* Let secondly running procedures to run */
-  FLAG_SET(_GLOBALREG_, _SECF_);
-}
-
-// ---- Minutes ---- //
-static void CronMinutes_Handler(void) {
-  //
-}
 
 
 
@@ -147,12 +59,6 @@ void Flags_Handler(void){
   if (FLAG_CHECK(_TIMREG_, _BT6F_)) {
     Timer_Handler(TIM6);
     FLAG_CLR(_TIMREG_, _BT6F_);
-  }
-
-  /* USART1 IT event  */
-  if (FLAG_CHECK(_USARTREG_, _USART1_RXAF_)) {
-    USART1_RX_Handler();
-    FLAG_CLR(_USARTREG_, _USART1_RXAF_);
   }
 
   /* USART1 Local Buffer event */
@@ -176,6 +82,8 @@ void Flags_Handler(void){
 
   /* The set of procedures runs every second */
   if (FLAG_CHECK(_GLOBALREG_, _SECF_)) {
+
+    IWDG->KR = IWDG_KEY_RELOAD;
 
     // LED_Blink(LED_Port, LED0_Pin);
     printf("test\n");
@@ -239,15 +147,11 @@ void SystemInit(void) {
   /* Set Interrupt Group Priority */
   NVIC_SetPriorityGrouping(NVIC_PRIORITYGROUP_4);
 
-  /* Conficure SysTick */
-  SET_BIT(SysTick->CTRL, (SysTick_CTRL_CLKSOURCE_Msk | SysTick_CTRL_TICKINT_Msk));
-  SysTick->LOAD = 2160U - 1U;
-  SysTick->VAL = 0;
-  SET_BIT(SysTick->CTRL, SysTick_CTRL_ENABLE_Msk);
-
-  /* SysTick interrupt configuration */
-  NVIC_SetPriority(SysTick_IRQn, NVIC_EncodePriority(NVIC_GetPriorityGrouping(), 0, 0));
-  NVIC_EnableIRQ(SysTick_IRQn);
+  /* FreeRTOS configures and owns SysTick, SVC, and PendSV when the scheduler
+     starts. Leave SysTick stopped during board initialization. */
+  SysTick->CTRL = 0U;
+  SysTick->LOAD = 0U;
+  SysTick->VAL = 0U;
 
   /* SysCfg */
   PREG_SET(RCC->APB2ENR, RCC_APB2ENR_SYSCFGEN_Pos);

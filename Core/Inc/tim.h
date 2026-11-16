@@ -21,7 +21,7 @@
 #include "main.h"
 
 /* Global variables ---------------------------------------------------------*/
-extern uint32_t _TIMREG_;
+extern volatile uint32_t _TIMREG_;
 
 // typedef enum {
 //   _printf = 0,

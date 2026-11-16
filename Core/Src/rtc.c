@@ -14,7 +14,7 @@
 #include "rtc.h"
 
 /* Global variables ---------------------------------------------------------*/
-uint32_t _RTCREG_ = 0;
+volatile uint32_t _RTCREG_ = 0;
 
 
 
